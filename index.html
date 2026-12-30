@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZEVAN TEXT LAB — Alat Transformasi Teks</title>
-<meta name="description" content="Alat transformasi teks oleh Zevan Red Teaming: encoding, sandi klasik, homoglyph, teks tak terlihat, steganografi emoji, dan Mutation Lab. Jalan lokal di browser, tanpa akun.">
+<meta name="description" content="Alat transformasi teks oleh Zevan Red Teaming: 26 transformasi, encoding, sandi klasik, homoglyph, teks tak terlihat, steganografi emoji, Tokenizer, Decoder Universal, Rantai Transformasi, dan Mutation Lab. Jalan lokal di browser, tanpa akun.">
 <meta name="theme-color" content="#0a0507">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -18,13 +18,15 @@ h1{font-size:clamp(30px,8vw,46px);line-height:1.05;letter-spacing:.01em}
 h1 .r{color:var(--red);text-shadow:0 0 24px rgba(255,30,45,.55)}
 .sub{color:var(--mut);margin-top:10px;font-size:15px;line-height:1.55;max-width:56ch}
 .tabs{display:flex;gap:8px;margin:18px 0 14px;flex-wrap:wrap}
-.tab{flex:1;min-width:100px;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:12px;padding:12px 8px;font-size:14px;font-weight:600;cursor:pointer}
+.tab{flex:1 1 30%;min-width:96px;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:12px;padding:12px 6px;font-size:13px;font-weight:600;cursor:pointer}
 .tab.on{background:linear-gradient(180deg,#2a0d14,#1d0d13);color:#fff;border-color:var(--red);box-shadow:0 0 0 1px rgba(255,30,45,.35),0 6px 24px rgba(255,30,45,.18)}
 .panel{display:none}.panel.on{display:block}
 .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 label{font-size:12px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;display:block;margin-bottom:8px}
 textarea{width:100%;background:#0d0609;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:16px;line-height:1.5;resize:vertical;min-height:96px;word-break:break-word}
 textarea:focus{outline:2px solid rgba(255,30,45,.6);border-color:var(--red)}
+input[type=text],select{background:#0d0609;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px;max-width:100%}
+input[type=text]:focus,select:focus{outline:2px solid rgba(255,30,45,.6);border-color:var(--red)}
 .meta{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:12px;margin-top:7px;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
 .chip{background:#0d0609;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 10px;text-align:left;cursor:pointer;font-size:14px;font-weight:600;line-height:1.3}
@@ -46,6 +48,7 @@ textarea:focus{outline:2px solid rgba(255,30,45,.6);border-color:var(--red)}
 .mut{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#0d0609}
 .mut h3{font-size:14px;margin-bottom:6px}.mut h3 span{color:var(--red2)}
 .mut p{font-size:14px;line-height:1.5;word-break:break-all;color:#ecd9dd;white-space:pre-wrap}
+.mut .why{font-size:12px;color:var(--mut);word-break:break-word;margin-bottom:6px}
 .mut button{margin-top:9px;background:rgba(255,30,45,.12);border:1px solid var(--line);color:#fff;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer}
 .log{list-style:none}
 .log li{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.55;font-size:14px;color:#ecd9dd}
@@ -54,19 +57,39 @@ textarea:focus{outline:2px solid rgba(255,30,45,.6);border-color:var(--red)}
 .note{color:var(--mut);font-size:13px;line-height:1.6}
 footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px;line-height:1.7}
 footer b{color:#fff}
-@media(max-width:420px){.grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}body{padding:14px 10px 40px}}
+.paramrow{display:none;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.paramrow.on{display:flex}
+.paramrow label{margin:0}
+.toks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tok{background:rgba(255,30,45,.12);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:14px;white-space:pre-wrap;word-break:break-all}
+.tok:nth-child(even){background:rgba(255,255,255,.05)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat{flex:1;min-width:100px;background:#0d0609;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;color:#fff}
+.stat span{font-size:11px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.level{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#0d0609}
+.level .lrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.level select{flex:1;min-width:130px}
+.level input[type=text]{width:110px}
+.level .del{background:rgba(255,30,45,.12);border:1px solid var(--line);color:#fff;border-radius:9px;padding:10px 13px;font-size:13px;font-weight:700;cursor:pointer}
+.level .stage{margin-top:10px;font-size:14px;line-height:1.5;word-break:break-all;color:#ecd9dd;white-space:pre-wrap}
+.level .stage b{color:var(--red2)}
+@media(max-width:420px){.grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}body{padding:14px 10px 40px}.tab{flex:1 1 28%}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-<div class="badge">ZEVAN RED TEAMING</div>
+<div class="badge">ZEVAN RED TEAMING · v2.0</div>
 <h1>ZEVAN <span class="r">TEXT LAB</span></h1>
-<p class="sub">Alat transformasi teks: satu teks, banyak baju. Buat belajar sandi, main CTF, dan paham gimana saringan teks bekerja. Semua jalan lokal di browser kamu, tanpa akun, tanpa server, teksmu nggak dikirim ke mana-mana.</p>
+<p class="sub">Alat transformasi teks: satu teks, banyak baju. 26 transformasi, Tokenizer, Decoder Universal, Rantai Transformasi, dan Mutation Lab. Buat belajar sandi, main CTF, dan paham gimana saringan teks bekerja. Semua jalan lokal di browser kamu, tanpa akun, tanpa server, teksmu nggak dikirim ke mana-mana.</p>
 </header>
 
 <div class="tabs">
 <button class="tab on" data-tab="main">Transformasi</button>
+<button class="tab" data-tab="tokenizer">Tokenizer</button>
+<button class="tab" data-tab="decoder">Decoder</button>
+<button class="tab" data-tab="chain">Rantai</button>
 <button class="tab" data-tab="mutation">Mutation Lab</button>
 <button class="tab" data-tab="log">Changelog</button>
 </div>
@@ -79,8 +102,13 @@ footer b{color:#fff}
 </div>
 
 <div class="card">
-<label>Pilih transformasi</label>
+<label>Pilih transformasi (26)</label>
 <div class="grid" id="grid"></div>
+</div>
+
+<div class="paramrow" id="paramRow">
+<label for="paramInput" id="paramLabel">Kunci</label>
+<input type="text" id="paramInput" autocomplete="off">
 </div>
 
 <div class="seg" role="group" aria-label="Arah">
@@ -102,13 +130,50 @@ footer b{color:#fff}
 <p class="note">Catatan jujur: sebagian hasil memang kelihatan kosong, itu tandanya teksnya disembunyikan pakai karakter tak terlihat. Cek jumlah karakternya, lalu pakai tombol Balikin buat ngebuktiin isinya masih ada.</p>
 </section>
 
+<section class="panel" id="panel-tokenizer">
+<div class="card">
+<label for="tokInput">Teks yang mau dilihat pecahan tokennya</label>
+<textarea id="tokInput" placeholder="Ketik atau tempel teks di sini…">Halo dunia, ini contoh teks yang dibaca model AI.</textarea>
+<div class="stats">
+<div class="stat"><b id="tokCount">0</b><span>token (perkiraan)</span></div>
+<div class="stat"><b id="tokChars">0</b><span>karakter</span></div>
+<div class="stat"><b id="tokRatio">0</b><span>karakter / token</span></div>
+</div>
+<div class="toks" id="tokList"></div>
+</div>
+<div class="explain"><b>Tokenizer, jujur soal metodenya.</b> Model AI nggak membaca huruf satu-satu, dia membaca token: potongan kata dan subkata. Alat ini <b>nggak</b> memakai tokenizer asli model tertentu, jadi ini perkiraan cara model membaca, bukan token persis GPT, Claude, atau model lain. Pecahannya dibuat dengan aturan sederhana: spasi nempel ke kata berikutnya, kata panjang dipecah jadi subkata, angka dipecah per dua digit, tanda baca berdiri sendiri. Jumlahnya cukup buat merasakan kenapa teks yang sama bisa jadi token lebih banyak kalau bahasanya jarang atau ejaannya aneh, tapi jangan dipakai buat ngitung biaya API persis.</div>
+</section>
+
+<section class="panel" id="panel-decoder">
+<div class="card">
+<label for="decInput">Teks misterius</label>
+<textarea id="decInput" placeholder="Tempel teks yang nggak kamu kenali bentuknya…">aGFsbyBkdW5pYQ==</textarea>
+<div class="row"><button class="btn red" id="decBtn">Tebak ini apa</button></div>
+</div>
+<div class="explain"><b>Decoder Universal.</b> Tempel teks misterius, alat ini menebak dia encoding atau sandi apa, lalu menampilkan hasil balikin tiap kandidat yang masuk akal, diurut dari yang paling meyakinkan, lengkap alasan tebakannya. Tebakan dinilai dari bentuk karakternya dan apakah hasil balikinya kelihatan seperti bahasa manusia. Ini tebakan, bukan vonis: kandidat teratas yang paling mungkin, bukan pasti.</div>
+<div id="decList"></div>
+</section>
+
+<section class="panel" id="panel-chain">
+<div class="card">
+<label for="chainInput">Teks awal</label>
+<textarea id="chainInput" placeholder="Ketik teks awal rantainya…">halo dunia</textarea>
+</div>
+<div class="explain"><b>Rantai Transformasi.</b> Susun urutan transformasi bertingkat, misalnya teks jadi Base64, hasilnya di-ROT13, hasilnya lagi di-homoglyph. Hasil tiap tingkat ditampilkan, jadi kamu bisa lihat teksnya berubah baju lapis demi lapis. Tambah atau hapus tingkat sesukamu.</div>
+<div id="chainLevels"></div>
+<div class="row">
+<button class="btn ghost" id="chainAdd">+ Tambah tingkat</button>
+<button class="btn red" id="chainCopy">Salin hasil akhir</button>
+</div>
+</section>
+
 <section class="panel" id="panel-mutation">
 <div class="card">
 <label for="mutInput">Teks buat dimutasi</label>
 <textarea id="mutInput" placeholder="Ketik teks, terus lihat semua variannya…">halo dunia</textarea>
 <div class="row"><button class="btn red" id="mutBtn">Bikin semua varian</button></div>
 </div>
-<div class="explain"><b>Mutation Lab.</b> Satu teks diubah jadi banyak varian sekaligus. Maknanya sama, bentuknya beda-beda. Ini cara paling cepat lihat kenapa pertahanan yang cuma nyari kata secara harfiah itu rapuh: makna bisa ganti baju belasan cara.</div>
+<div class="explain"><b>Mutation Lab.</b> Satu teks diubah jadi 26 varian sekaligus. Maknanya sama, bentuknya beda-beda. Ini cara paling cepat lihat kenapa pertahanan yang cuma nyari kata secara harfiah itu rapuh: makna bisa ganti baju puluhan cara.</div>
 <div id="mutList"></div>
 </section>
 
@@ -116,6 +181,7 @@ footer b{color:#fff}
 <div class="card">
 <label>Riwayat update alat ini</label>
 <ul class="log">
+<li><span class="d">30 DESEMBER 2026</span><br><b>v2.0 — alatnya dilengkapi.</b> Transformasi naik dari 17 jadi 26: Base32, Base58, Vigenère, Baconian, A1Z26, Rail Fence, XOR, Bifid, ROT47, dan Caesar sekarang geserannya bisa diatur. Ditambah Tokenizer (perkiraan pecahan token, jujur bukan tokenizer model asli), Decoder Universal yang menebak encoding teks misterius, dan Rantai Transformasi bertingkat. Alasannya: alat ini harus full sebagai alat permukaan channel, bukan cuma daftar ubahan, biar bisa dipakai belajar sekaligus nguji pertahanan teks.</li>
 <li><span class="d">30 DESEMBER 2026</span><br><b>v1.0 — lahir.</b> 17 transformasi inti: Base64, hex, biner, ROT13, Caesar, Atbash, Morse, leetspeak, homoglyph Kiril, zero-width, teks tak terlihat, steganografi emoji, fraktur, bubble, fullwidth, URL encode, HTML entities. Plus Mutation Lab dan penjelasan mekanisme tiap transformasi.</li>
 <li><span class="d">BERIKUTNYA</span><br>Teknik channel baru yang terverifikasi dari riset dan radar akan ditambah di sini, lengkap sama tanggal dan alasannya. Alat ini dirawat, bukan ditinggal.</li>
 </ul>
@@ -129,23 +195,43 @@ footer b{color:#fff}
 
 <script>
 "use strict";
-const $=id=>document.getElementById(id);
 const enc=new TextEncoder(),dec=new TextDecoder();
 const bytes=s=>enc.encode(s),unbytes=b=>dec.decode(new Uint8Array(b));
 
 /* ---------- transform implementations (original code) ---------- */
 function b64e(s){let bin="";bytes(s).forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
 function b64d(s){const bin=atob(s.trim().replace(/\s+/g,""));return unbytes([...bin].map(c=>c.charCodeAt(0)))}
+const B32="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function b32e(s){let bits="";for(const byte of bytes(s))bits+=byte.toString(2).padStart(8,"0");while(bits.length%5)bits+="0";let out="";for(let i=0;i<bits.length;i+=5)out+=B32[parseInt(bits.slice(i,i+5),2)];while(out.length%8)out+="=";return out}
+function b32d(s){const clean=s.trim().toUpperCase().replace(/=+$/,"");const out=[];let buf=0,bits=0;for(const c of clean){const v=B32.indexOf(c);if(v<0)throw new Error("karakter bukan Base32");buf=(buf<<5)|v;bits+=5;if(bits>=8){bits-=8;out.push((buf>>bits)&255)}}return unbytes(out)}
+const B58="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58e(s){const b=bytes(s);let zeros=0;while(zeros<b.length&&b[zeros]===0)zeros++;let n=0n;for(const byte of b)n=n*256n+BigInt(byte);let out="";while(n>0n){out=B58[Number(n%58n)]+out;n/=58n}return "1".repeat(zeros)+(out||"")}
+function b58d(s){const clean=s.trim();let zeros=0;while(zeros<clean.length&&clean[zeros]==="1")zeros++;let n=0n;for(const c of clean){const v=B58.indexOf(c);if(v<0)throw new Error("karakter bukan Base58");n=n*58n+BigInt(v)}const out=[];while(n>0n){out.unshift(Number(n%256n));n/=256n}return unbytes([...Array(zeros).fill(0),...out])}
 const hexE=s=>[...bytes(s)].map(b=>b.toString(16).padStart(2,"0")).join(" ");
 const hexD=s=>unbytes(s.trim().split(/[\s]+/).filter(Boolean).map(h=>parseInt(h,16)));
 const binE=s=>[...bytes(s)].map(b=>b.toString(2).padStart(8,"0")).join(" ");
 const binD=s=>unbytes(s.trim().split(/[\s]+/).filter(Boolean).map(b=>parseInt(b,2)));
 const shift=(s,n)=>s.replace(/[a-z]/gi,c=>{const b=c<="Z"?65:97;return String.fromCharCode((c.charCodeAt(0)-b+n%26+26)%26+b)});
 const atbash=s=>s.replace(/[a-z]/gi,c=>{const b=c<="Z"?65:97;return String.fromCharCode(b+25-(c.charCodeAt(0)-b))});
+function vigenere(s,key,dir){const k=(key||"zevan").toLowerCase().replace(/[^a-z]/g,"")||"zevan";let ki=0;return s.replace(/[a-z]/gi,c=>{const b=c<="Z"?65:97;const sh=(k.charCodeAt(ki++%k.length)-97)*dir;return String.fromCharCode((c.charCodeAt(0)-b+sh%26+26)%26+b)})}
 const MORSE={a:".-",b:"-...",c:"-.-.",d:"-..",e:".",f:"..-.",g:"--.",h:"....",i:"..",j:".---",k:"-.-",l:".-..",m:"--",n:"-.",o:"---",p:".--.",q:"--.-",r:".-.",s:"...",t:"-",u:"..-",v:"...-",w:".--",x:"-..-",y:"-.--",z:"--..",0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----.",".":".-.-.-",",":"--..--","?":"..--..","!":"-.-.--","'":".----.","-":"-....-","/":"-..-."};
 const MORSE_R=Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
 const morseE=s=>s.toLowerCase().split("").map(c=>c===" "?"/":(MORSE[c]||"")).filter(Boolean).join(" ");
 const morseD=s=>s.trim().split(/\s+/).map(t=>t==="/"?" ":(MORSE_R[t]||"")).join("");
+const baconE=s=>s.toLowerCase().split("").map(c=>{if(c===" ")return "/";if(c>="a"&&c<="z")return (c.charCodeAt(0)-97).toString(2).padStart(5,"0").replace(/0/g,"a").replace(/1/g,"b");return ""}).filter(Boolean).join(" ");
+const baconD=s=>s.trim().split(/\s+/).map(t=>{if(t==="/")return " ";if(!/^[ab]{5}$/i.test(t))return "";const n=parseInt(t.toLowerCase().replace(/a/g,"0").replace(/b/g,"1"),2);return n<26?String.fromCharCode(97+n):""}).join("");
+const a1z26E=s=>s.toLowerCase().split("").map(c=>{if(c===" ")return "/";if(c>="a"&&c<="z")return String(c.charCodeAt(0)-96);return ""}).filter(Boolean).join("-").replace(/-\/-\/|-+\/|-+\//g,"/").replace(/\/-/g,"/").replace(/-\//g,"/");
+const a1z26D=s=>s.trim().split("/").map(w=>w.split("-").filter(Boolean).map(n=>{const v=+n;return v>=1&&v<=26?String.fromCharCode(96+v):""}).join("")).join(" ");
+function railE(s,rails){const r=Math.max(2,Math.min(9,parseInt(rails)||3));const chars=[...s];if(chars.length<=r)return s;const rows=Array.from({length:r},()=>[]);let row=0,dir=1;for(const c of chars){rows[row].push(c);if(row===0)dir=1;else if(row===r-1)dir=-1;row+=dir}return rows.map(x=>x.join("")).join("")}
+function railD(s,rails){const r=Math.max(2,Math.min(9,parseInt(rails)||3));const chars=[...s];if(chars.length<=r)return s;const pattern=[];let row=0,dir=1;for(let i=0;i<chars.length;i++){pattern.push(row);if(row===0)dir=1;else if(row===r-1)dir=-1;row+=dir}const counts=Array(r).fill(0);pattern.forEach(x=>counts[x]++);const rows=[];let pos=0;for(let i=0;i<r;i++){rows.push(chars.slice(pos,pos+counts[i]));pos+=counts[i]}const idx=Array(r).fill(0);return pattern.map(x=>rows[x][idx[x]++]).join("")}
+function xorE(s,key){const k=bytes(key||"zevan");if(!k.length)throw new Error("kunci kosong");return [...bytes(s)].map((b,i)=>(b^k[i%k.length]).toString(16).padStart(2,"0")).join(" ")}
+function xorD(s,key){const k=bytes(key||"zevan");if(!k.length)throw new Error("kunci kosong");return unbytes(s.trim().split(/[\s]+/).filter(Boolean).map((h,i)=>parseInt(h,16)^k[i%k.length]))}
+const BIFID_SQ="abcdefghijklmnopqrstuvwxyz0123456789";
+function bifidClean(s){return s.toLowerCase().split("").filter(c=>BIFID_SQ.includes(c)).join("")}
+function bifidBlock(block){const rows=[],cols=[];for(const c of block){const i=BIFID_SQ.indexOf(c);rows.push(Math.floor(i/6));cols.push(i%6)}const seq=[...rows,...cols];let out="";for(let i=0;i<seq.length;i+=2)out+=BIFID_SQ[seq[i]*6+seq[i+1]];return out}
+function bifidBlockD(block){const seq=[];for(const c of block){const i=BIFID_SQ.indexOf(c);seq.push(Math.floor(i/6),i%6)}const half=block.length;const rows=seq.slice(0,half),cols=seq.slice(half);let out="";for(let i=0;i<half;i++)out+=BIFID_SQ[rows[i]*6+cols[i]];return out}
+function bifid(s,period,decode){const clean=bifidClean(s);const p=Math.max(2,parseInt(period)||5);let out="";for(let i=0;i<clean.length;i+=p){const block=clean.slice(i,i+p);out+=decode?bifidBlockD(block):bifidBlock(block)}return out}
+const rot47=s=>s.split("").map(c=>{const cp=c.charCodeAt(0);return cp>=33&&cp<=126?String.fromCharCode(33+(cp-33+47)%94):c}).join("");
 const LEET={a:"4",e:"3",i:"1",o:"0",s:"5",t:"7",l:"1",g:"9",b:"8"};
 const leet=s=>s.replace(/[aeiostlgb]/gi,c=>LEET[c.toLowerCase()]);
 const HOMO={a:"а",c:"с",e:"е",o:"о",p:"р",x:"х",y:"у",A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",X:"Х"};
@@ -168,12 +254,21 @@ const htmlD=s=>s.replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n));
 
 const TRANSFORMS=[
 {id:"base64",name:"Base64",cat:"Encoding",enc:b64e,dec:b64d,how:"Teks diubah jadi byte, lalu ditulis ulang pakai 64 karakter aman. Bukan enkripsi, cuma ganti baju biar teks bisa lewat jalur yang cuma terima huruf dan angka."},
+{id:"base32",name:"Base32",cat:"Encoding",enc:b32e,dec:b32d,how:"Saudara Base64 yang cuma pakai 32 karakter: huruf besar dan angka 2 sampai 7. Hasilnya lebih panjang, tapi aman di tempat yang nggak suka huruf kecil, kayak kode rahasia aplikasi autentikator."},
+{id:"base58",name:"Base58",cat:"Encoding",enc:b58e,dec:b58d,how:"Encoding ala Bitcoin: 58 karakter, sengaja membuang 0, O, I, dan l biar manusia nggak salah baca. Dipakai di alamat dompet kripto."},
 {id:"hex",name:"Hexadecimal",cat:"Encoding",enc:hexE,dec:hexD,how:"Tiap byte teks ditulis sebagai dua digit basis 16. Cara paling mentah lihat isi teks sebagai angka."},
 {id:"binary",name:"Biner",cat:"Encoding",enc:binE,dec:binD,how:"Tiap byte ditulis sebagai 8 bit 0 dan 1. Ini bentuk paling dasar yang dibaca komputer."},
 {id:"rot13",name:"ROT13",cat:"Sandi klasik",enc:s=>shift(s,13),dec:s=>shift(s,13),how:"Tiap huruf digeser 13 langkah di alfabet. Geser lagi 13, balik ke asal. Sandi mainan, tapi ngajarin ide substitusi."},
-{id:"caesar",name:"Caesar +3",cat:"Sandi klasik",enc:s=>shift(s,3),dec:s=>shift(s,-3),how:"Huruf digeser 3 langkah, sandinya Julius Caesar. Lemah banget, cuma 25 kemungkinan geseran, gampang ditebak semua."},
+{id:"rot47",name:"ROT47",cat:"Sandi klasik",enc:rot47,dec:rot47,how:"Kakaknya ROT13: yang digeser bukan cuma huruf, tapi semua karakter yang bisa dicetak, sejauh 47 langkah. Angka dan tanda baca ikut berubah baju."},
+{id:"caesar",name:"Caesar",cat:"Sandi klasik",param:{label:"Geseran",def:"3"},enc:(s,p)=>shift(s,parseInt(p)||3),dec:(s,p)=>shift(s,-(parseInt(p)||3)),how:"Huruf digeser sejumlah langkah, sandinya Julius Caesar. Geserannya bisa kamu atur. Lemah banget, cuma 25 kemungkinan, gampang ditebak semua."},
+{id:"vigenere",name:"Vigenère",cat:"Sandi klasik",param:{label:"Kunci",def:"zevan"},enc:(s,p)=>vigenere(s,p,1),dec:(s,p)=>vigenere(s,p,-1),how:"Caesar yang geserannya ganti-ganti ngikutin kata kunci: huruf pertama digeser sejauh huruf kunci pertama, dan seterusnya berputar. Dulu dijuluki sandi yang tak terpecahkan, sampai orang sadar pola kuncinya berulang."},
 {id:"atbash",name:"Atbash",cat:"Sandi klasik",enc:atbash,dec:atbash,how:"Alfabet dibalik: A jadi Z, B jadi Y, dan seterusnya. Sandi kuno dari teks Ibrani."},
 {id:"morse",name:"Morse",cat:"Sandi klasik",enc:morseE,dec:morseD,how:"Huruf jadi pola titik dan garis. Dibikin buat telegraf, masih hidup sampai sekarang di radio dan sinyal darurat."},
+{id:"baconian",name:"Baconian",cat:"Sandi klasik",enc:baconE,dec:baconD,how:"Tiap huruf jadi lima huruf a dan b, dari Francis Bacon. Karena cuma dua simbol, sandi ini bisa disembunyikan di mana saja yang punya dua bentuk, misalnya huruf tebal dan tipis. Di sini huruf dan spasi saja yang dibawa."},
+{id:"a1z26",name:"A1Z26",cat:"Sandi klasik",enc:a1z26E,dec:a1z26D,how:"Huruf diganti nomor urutnya di alfabet: A jadi 1, Z jadi 26. Sandi pertama yang dipelajari hampir semua orang, dan yang paling gampang dipecahkan."},
+{id:"railfence",name:"Rail Fence",cat:"Sandi klasik",param:{label:"Jumlah rel",def:"3"},enc:(s,p)=>railE(s,p),dec:(s,p)=>railD(s,p),how:"Teks ditulis zigzag naik-turun di beberapa rel, lalu dibaca per rel. Hurufnya sama semua, urutannya yang diacak. Ini transposisi, bukan substitusi."},
+{id:"bifid",name:"Bifid",cat:"Sandi klasik",param:{label:"Periode",def:"5"},enc:(s,p)=>bifid(s,p,false),dec:(s,p)=>bifid(s,p,true),how:"Huruf dan angka ditaruh di kotak 6 kali 6, koordinatnya ditulis berurutan lalu dipasangkan ulang. Satu huruf hasil dipengaruhi huruf tetangganya, jadi polanya menyebar. Di sini cuma huruf kecil dan angka yang dibawa, spasi dibuang."},
+{id:"xor",name:"XOR",cat:"Sandi klasik",param:{label:"Kunci",def:"zevan"},enc:(s,p)=>xorE(s,p),dec:(s,p)=>xorD(s,p),how:"Tiap byte teks di-XOR dengan byte kunci yang berputar, hasilnya ditulis hex. Ini bahan dasar enkripsi modern, tapi dengan kunci pendek yang berulang dia gampang dipecahkan. Kunci yang sama buat membalik."},
 {id:"leet",name:"Leetspeak",cat:"Gaya teks",enc:leet,dec:null,how:"Huruf diganti angka yang bentuknya mirip: A jadi 4, E jadi 3, O jadi 0. Manusia baca santai, saringan kata harfiah sering kelewat. Nggak bisa dibalikin persis, karena 1 bisa berarti I atau L."},
 {id:"homoglyph",name:"Homoglyph Kiril",cat:"Penyamaran",enc:homoE,dec:homoD,how:"Huruf Latin diganti huruf Kiril yang bentuknya persis sama tapi kode karakternya beda. Mata kamu lihat kata yang sama, komputer lihat kata yang lain. Ini yang bikin saringan harfiah buta."},
 {id:"zerowidth",name:"Zero-Width",cat:"Penyamaran",enc:zwE,dec:zwD,how:"Teks diubah jadi bit, lalu ditulis pakai karakter lebar-nol yang nggak kelihatan mata. Hasilnya kelihatan kosong, padahal isinya utuh. Cek jumlah karakternya."},
@@ -185,17 +280,116 @@ const TRANSFORMS=[
 {id:"url",name:"URL Encode",cat:"Encoding",enc:s=>encodeURIComponent(s),dec:s=>decodeURIComponent(s),how:"Karakter khusus ditulis sebagai persen plus kode hex, biar aman nempel di alamat web. Standar internet, bukan sandi."},
 {id:"html",name:"HTML Entities",cat:"Encoding",enc:htmlE,dec:htmlD,how:"Tiap karakter ditulis sebagai entitas angka HTML. Browser nampilin huruf aslinya, teks mentahnya kelihatan kayak kode."},
 ];
+const byId=id=>TRANSFORMS.find(t=>t.id===id);
+
+/* ---------- tokenizer (perkiraan, bukan tokenizer model asli) ---------- */
+function tokenizeApprox(s){
+  const tokens=[];
+  const parts=s.match(/\s*[A-Za-zÀ-ÖØ-öø-ÿ]+|\s*\d+|\s*[^\sA-Za-zÀ-ÖØ-öø-ÿ\d]|\s+/g)||[];
+  for(const part of parts){
+    const m=part.match(/^(\s*)(.*)$/s);const lead=m[1],body=m[2];
+    if(!body){if(lead)tokens.push(lead);continue}
+    if(/^\d+$/.test(body)){
+      for(let i=0;i<body.length;i+=2)tokens.push((i===0?lead:"")+body.slice(i,i+2));
+    }else if(/^[A-Za-zÀ-ÖØ-öø-ÿ]+$/.test(body)&&body.length>6){
+      for(let i=0;i<body.length;i+=4)tokens.push((i===0?lead:"")+body.slice(i,i+4));
+    }else tokens.push(part);
+  }
+  return tokens;
+}
+
+/* ---------- decoder universal ---------- */
+const COMMON=["halo","dunia","dan","yang","ini","itu","kopi","pagi","selamat","terima","kasih","untuk","dengan","tidak","ada","saya","kamu","the","and","hello","world","this","that","with","from","have","will","your","teks","rahasia","pesan"];
+function langScore(s){
+  if(!s)return -1;
+  const chars=[...s];
+  const printable=chars.filter(c=>{const cp=c.codePointAt(0);return cp===10||cp===9||(cp>=32&&cp!==127)}).length/chars.length;
+  const letters=s.toLowerCase().replace(/[^a-z]/g,"");
+  let score=printable*40;
+  if(letters.length>=3){
+    const vowels=(letters.match(/[aiueo]/g)||[]).length/letters.length;
+    score+=Math.max(0,30-Math.abs(vowels-0.42)*90);
+    const words=s.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+    const hits=words.filter(w=>COMMON.includes(w)).length;
+    score+=hits*25;
+    if(words.length&&hits/words.length>0.3)score+=20;
+  }
+  if(/�/.test(s))score-=60;
+  return score;
+}
+function universalDecode(input){
+  const s=input.trim();const out=[];
+  const add=(name,why,fn,bonus)=>{try{const r=fn();if(r&&r.trim()&&r!==input)out.push({name,why,out:r,score:langScore(r)+(bonus||0)})}catch(e){}};
+  if([...s].some(c=>{const cp=c.codePointAt(0);return cp>=0xE0000&&cp<=0xE0FFF}))
+    add("Teks Tak Terlihat","Ada karakter blok Unicode Tags yang nggak digambar layar.",()=>invD(s),80);
+  if(/[​‌‍]/.test(s))
+    add("Zero-Width","Ada karakter lebar-nol tersembunyi di teksnya.",()=>zwD(s),80);
+  if([...s].some(c=>{const cp=c.codePointAt(0);return (cp>=0xFE00&&cp<=0xFE0F)||(cp>=0xE0100&&cp<=0xE01EF)}))
+    add("Steganografi Emoji","Ada variation selector nempel di emoji, tempat pesan biasa disembunyikan.",()=>emojiD(s),80);
+  if(/[асеорхуАВСЕНКМОРТХ]/.test(s))
+    add("Homoglyph Kiril","Ada huruf Kiril yang bentuknya sama persis dengan huruf Latin.",()=>homoD(s),60);
+  if(/^[.\-/ ]+$/.test(s)&&/[.-]/.test(s))
+    add("Morse","Isinya cuma titik, garis, dan garis miring pemisah kata.",()=>morseD(s),50);
+  if(/^([01]{8}[\s]*)+$/.test(s))
+    add("Biner","Kelompok 8 bit 0 dan 1, satu kelompok satu byte.",()=>binD(s),50);
+  if(/^([0-9a-fA-F]{2}[\s]*)+$/.test(s)&&s.replace(/\s/g,"").length>=4)
+    add("Hexadecimal","Pasangan digit basis 16, satu pasangan satu byte.",()=>hexD(s),40);
+  if(/&#\d+;/.test(s))
+    add("HTML Entities","Ada pola entitas angka HTML.",()=>htmlD(s),60);
+  if(/%[0-9a-fA-F]{2}/.test(s))
+    add("URL Encode","Ada pola persen plus kode hex khas alamat web.",()=>decodeURIComponent(s),50);
+  if(/^[A-Za-z0-9+/]+={0,2}$/.test(s.replace(/\s/g,""))&&s.replace(/\s/g,"").length>=4&&s.replace(/\s/g,"").length%4===0)
+    add("Base64","Karakternya khas Base64 dan panjangnya kelipatan empat.",()=>b64d(s),30);
+  if(/^[A-Z2-7]+={0,6}$/.test(s.replace(/\s/g,""))&&s.replace(/\s/g,"").length>=8)
+    add("Base32","Cuma huruf besar dan angka 2 sampai 7, ciri Base32.",()=>b32d(s),25);
+  if(/^[1-9A-HJ-NP-Za-km-z]+$/.test(s)&&s.length>=4)
+    add("Base58","Karakternya masuk alfabet Base58 tanpa 0, O, I, l.",()=>b58d(s),5);
+  if(/^(\d{1,2}[- ]?)+(\/(\d{1,2}[- ]?)+)*$/.test(s)&&s.split(/[- /]/).every(n=>!n||(+n>=1&&+n<=26)))
+    add("A1Z26","Angka-angkanya semua di rentang 1 sampai 26, nomor urut huruf.",()=>a1z26D(s),35);
+  if(/^([ab]{5}[\s]*)+$/.test(s.toLowerCase().replace(/\//g," ").trim())||/^[ab/ ]+$/i.test(s)&&s.replace(/[^ab]/gi,"").length%5===0&&s.replace(/[^ab]/gi,"").length>=5)
+    add("Baconian","Kelompok lima huruf a dan b.",()=>baconD(s),30);
+  if(/[a-zA-Z]{3,}/.test(s)){
+    add("ROT13","Digeser 13 langkah hasilnya kelihatan seperti bahasa manusia.",()=>shift(s,13),0);
+    add("Atbash","Alfabetnya dibalik hasilnya kelihatan seperti bahasa manusia.",()=>atbash(s),0);
+    let best=null;
+    for(let n=1;n<26;n++){if(n===13)continue;const r=shift(s,n);const sc=langScore(r);if(!best||sc>best.score)best={n,r,score:sc}}
+    if(best&&best.score>55)out.push({name:"Caesar geser "+best.n,why:"Dari 25 kemungkinan geseran, ini yang hasilnya paling mirip bahasa manusia.",out:best.r,score:best.score});
+  }
+  return out.sort((a,b)=>b.score-a.score);
+}
+
+/* ---------- rantai transformasi ---------- */
+function applyChain(text,levels){
+  const stages=[];let cur=text;
+  for(const lv of levels){
+    const t=byId(lv.id);if(!t)continue;
+    const param=lv.param!==undefined&&lv.param!==""?lv.param:(t.param?t.param.def:undefined);
+    cur=(lv.dir==="dec"&&t.dec?t.dec:t.enc)(cur,param);
+    stages.push({name:t.name,dir:lv.dir==="dec"&&t.dec?"Balikin":"Ubah",out:cur});
+  }
+  return stages;
+}
+
+if(typeof module!=="undefined"&&module.exports)module.exports={TRANSFORMS,byId,tokenizeApprox,universalDecode,applyChain};
 
 /* ---------- UI ---------- */
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
 let current=TRANSFORMS[0],mode="enc";
 const grid=$("grid");
 TRANSFORMS.forEach(t=>{
   const b=document.createElement("button");
   b.className="chip"+(t===current?" on":"");b.dataset.id=t.id;
   b.innerHTML=t.name+"<small>"+t.cat+"</small>";
-  b.onclick=()=>{current=t;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.id===t.id));if(mode==="dec"&&!t.dec)setMode("enc");run()};
+  b.onclick=()=>{current=t;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.id===t.id));if(mode==="dec"&&!t.dec)setMode("enc");syncParam();run()};
   grid.appendChild(b);
 });
+function syncParam(){
+  const row=$("paramRow");
+  if(current.param){row.classList.add("on");$("paramLabel").textContent=current.param.label;$("paramInput").value=current.param.def}
+  else row.classList.remove("on");
+}
+$("paramInput").addEventListener("input",run);
 function setMode(m){mode=m;$("btnEnc").classList.toggle("on",m==="enc");$("btnDec").classList.toggle("on",m==="dec");run()}
 $("btnEnc").onclick=()=>setMode("enc");
 $("btnDec").onclick=()=>{if(current.dec)setMode("dec")};
@@ -207,7 +401,7 @@ function run(){
   $("explain").innerHTML="<b>"+current.name+".</b> "+current.how;
   let out="",hint="";
   try{
-    out=(mode==="enc"?current.enc:current.dec)(inp);
+    out=(mode==="enc"?current.enc:current.dec)(inp,current.param?$("paramInput").value:undefined);
     if(mode==="enc"&&["zerowidth","invisible"].includes(current.id))hint="Kelihatan kosong itu normal, isinya karakter tak terlihat";
     if(mode==="enc"&&current.id==="emoji")hint="Kelihatannya satu emoji, pesannya nempel di dalamnya";
   }catch(e){out="";hint="Nggak bisa diproses: "+e.message}
@@ -233,12 +427,89 @@ document.querySelectorAll(".tab").forEach(tab=>{
   };
 });
 
+/* tokenizer */
+function runTokenizer(){
+  const s=$("tokInput").value;const toks=tokenizeApprox(s);
+  $("tokCount").textContent=toks.length;
+  $("tokChars").textContent=[...s].length;
+  $("tokRatio").textContent=toks.length?([...s].length/toks.length).toFixed(1):"0";
+  const list=$("tokList");list.innerHTML="";
+  toks.forEach(t=>{const d=document.createElement("span");d.className="tok";d.textContent=t;list.appendChild(d)});
+}
+$("tokInput").addEventListener("input",runTokenizer);
+
+/* decoder universal */
+function runDecoder(){
+  const list=$("decList");list.innerHTML="";
+  const cands=universalDecode($("decInput").value);
+  if(!cands.length){list.innerHTML='<p class="note">Belum ada kandidat yang masuk akal. Coba tempel teksnya utuh, jangan kepotong.</p>';return}
+  cands.forEach((c,i)=>{
+    const div=document.createElement("div");div.className="mut";
+    const h=document.createElement("h3");h.innerHTML="<span>"+(i+1)+".</span> "+c.name;
+    const why=document.createElement("p");why.className="why";why.textContent=c.why;
+    const p=document.createElement("p");p.textContent=c.out;
+    const b=document.createElement("button");b.textContent="Salin hasil ini";
+    b.onclick=()=>copyText(c.out);
+    div.append(h,why,p,b);list.appendChild(div);
+  });
+}
+$("decBtn").onclick=runDecoder;
+$("decInput").addEventListener("input",runDecoder);
+
+/* rantai */
+let chain=[{id:"base64",dir:"enc",param:""},{id:"rot13",dir:"enc",param:""},{id:"homoglyph",dir:"enc",param:""}];
+function renderChain(){
+  const wrap=$("chainLevels");wrap.innerHTML="";
+  let stages=[];
+  try{stages=applyChain($("chainInput").value,chain)}catch(e){stages=[]}
+  chain.forEach((lv,i)=>{
+    const t=byId(lv.id);
+    const div=document.createElement("div");div.className="level";
+    const row=document.createElement("div");row.className="lrow";
+    const sel=document.createElement("select");
+    TRANSFORMS.forEach(tr=>{const o=document.createElement("option");o.value=tr.id;o.textContent=tr.name;if(tr.id===lv.id)o.selected=true;sel.appendChild(o)});
+    sel.onchange=()=>{lv.id=sel.value;lv.param="";if(!byId(lv.id).dec)lv.dir="enc";renderChain()};
+    const dir=document.createElement("select");
+    dir.innerHTML='<option value="enc">Ubah →</option>'+(t.dec?'<option value="dec">← Balikin</option>':"");
+    dir.value=lv.dir;dir.onchange=()=>{lv.dir=dir.value;renderChain()};
+    row.append(sel,dir);
+    if(t.param){
+      const inp=document.createElement("input");inp.type="text";inp.placeholder=t.param.label;inp.value=lv.param||t.param.def;
+      inp.oninput=()=>{lv.param=inp.value;renderChainStages()};
+      row.appendChild(inp);
+    }
+    const del=document.createElement("button");del.className="del";del.textContent="Hapus";
+    del.onclick=()=>{chain.splice(i,1);renderChain()};
+    row.appendChild(del);
+    const stage=document.createElement("div");stage.className="stage";stage.id="stage-"+i;
+    div.append(row,stage);wrap.appendChild(div);
+  });
+  renderChainStages();
+}
+function renderChainStages(){
+  let stages=[];
+  try{stages=applyChain($("chainInput").value,chain)}catch(e){
+    chain.forEach((lv,i)=>{const el=$("stage-"+i);if(el)el.textContent="Nggak bisa diproses: "+e.message});return;
+  }
+  stages.forEach((st,i)=>{
+    const el=$("stage-"+i);if(!el)return;
+    el.innerHTML="<b>Tingkat "+(i+1)+" · "+st.name+" ("+st.dir+") · "+[...st.out].length+" karakter</b><br>";
+    el.appendChild(document.createTextNode(st.out));
+  });
+}
+$("chainInput").addEventListener("input",renderChainStages);
+$("chainAdd").onclick=()=>{chain.push({id:"base64",dir:"enc",param:""});renderChain()};
+$("chainCopy").onclick=()=>{
+  try{const stages=applyChain($("chainInput").value,chain);if(stages.length)copyText(stages[stages.length-1].out);else toast("Rantainya kosong")}
+  catch(e){toast("Rantainya error: "+e.message)}
+};
+
 /* mutation lab */
 function mutations(){
   const inp=$("mutInput").value,list=$("mutList");list.innerHTML="";
   if(!inp.trim()){list.innerHTML='<p class="note">Isi teksnya dulu ya.</p>';return}
   TRANSFORMS.forEach(t=>{
-    let out;try{out=t.enc(inp)}catch(e){return}
+    let out;try{out=t.enc(inp,t.param?t.param.def:undefined)}catch(e){return}
     const div=document.createElement("div");div.className="mut";
     const h=document.createElement("h3");h.innerHTML="<span>▸</span> "+t.name+" · "+[...out].length+" karakter";
     const p=document.createElement("p");p.textContent=out;
@@ -248,7 +519,8 @@ function mutations(){
   });
 }
 $("mutBtn").onclick=mutations;
-run();mutations();
+syncParam();run();runTokenizer();runDecoder();renderChain();mutations();
+}
 </script>
 </body>
 </html>
